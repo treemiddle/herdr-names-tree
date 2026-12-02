@@ -47,4 +47,6 @@ Removes `~/.local/bin/hname` and the note block; a file that held only the note 
 
 Each machine's herdr-core keeps the app's layout as the document `herdr-app` (spaces, tabs, and panes with `title` and `terminal`). `hname` reads it with `doc.get` through `hc connect`, for this computer and each connected machine from `hc ls`, and keeps terminals that are still live. It changes nothing.
 
+A sandboxed agent (Codex by default) can't reach herdr-core: `hname` then reads this computer's saved layout (`~/.local/state/herdr-core/default/docs.json`) instead, without other machines, and `hc send` needs the agent's approval to run outside its sandbox.
+
 Works with or without [herdr-spaces-tree](https://github.com/treemiddle/herdr-spaces-tree): naming a pane is Herdr's own.
