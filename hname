@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""hname: find a Herdr terminal by the name you gave its pane (✎ rename).
+
+    hname              every named terminal: name, address, where, program
+    hname --all        every terminal, named or not
+    hname <name>       the address to use with hc send / wait / read
+
+Names live in each machine's layout document (doc "herdr-app"), which `hc ls`
+doesn't show. <name> matches a pane name first, then a space name holding one
+agent, then part of a pane name, ignoring case. Several matches: they are listed
+and the exit code is 2. None: exit code 1.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+HC = shutil.which("hc") or os.path.expanduser("~/.local/bin/hc")
+
+
+def hc_json(*args, stdin=None):
+    try:
+        r = subprocess.run([HC, *args], input=stdin, capture_output=True, text=True, timeout=10)
+        return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
+    except Exception:
+        return None
+
+
+def layout(machine):
+    call = {"jsonrpc": "2.0", "id": 1, "method": "doc.get", "params": {"name": "herdr-app", "on": machine}}
+    out = hc_json("connect", stdin=json.dumps(call) + "\n")
+    return ((out or {}).get("result") or {}).get("value") or {}
+
+
+def blocks(node):
+    if not isinstance(node, dict):
+        return
+    if (node.get("content") or {}).get("terminal"):
+        yield node
+    for child in node.get("children") or []:
+        yield from blocks(child)
+
+
+def rows():
+    listing = hc_json("ls", "--json") or {}
+    live = {t["address"]: t for t in listing.get("terminals", [])}
+    machines = [None] + [m["name"] for m in listing.get("machines", []) if m.get("state") == "connected"]
+    out = []
+    for machine in machines:
+        for space in layout(machine).get("spaces", []):
+            for tab in space.get("tabs", []):
+                for b in blocks(tab.get("root")):
+                    term = b["content"]["terminal"]
+                    address = f"{machine}/{term}" if machine else term
+                    if address not in live:
+                        continue
+                    where = space.get("name") or os.path.basename(space.get("folder") or "")
+                    if tab.get("name"):
+                        where += f" / {tab['name']}"
+                    out.append({"name": b.get("title") or "", "address": address, "space": space.get("name") or "",
+                                "where": (f"{machine}: " if machine else "") + where,
+                                "program": live[address].get("agent") or ""})
+    return out
+
+
+def show(found):
+    width = max([len(r["name"]) for r in found] + [4])
+    for r in found:
+        print(f"{r['name'] or '-':<{width}}  {r['address']:<28}  {r['where']}  ({r['program']})")
+
+
+def main():
+    args = sys.argv[1:]
+    if args and args[0] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0
+    everything = rows()
+    if not args or args == ["--all"]:
+        show(everything if args else [r for r in everything if r["name"]])
+        return 0
+    want = " ".join(args).strip().lower()
+    agents = [r for r in everything if r["program"] not in ("", "sh", "zsh", "bash", "fish")]
+    tries = (
+        [r for r in everything if r["name"].lower() == want],
+        [r for r in agents if r["space"].lower() == want],
+        [r for r in everything if r["name"] and want in r["name"].lower()],
+    )
+    for found in tries:
+        if len(found) == 1:
+            print(found[0]["address"])
+            return 0
+        if found:
+            print(f"{len(found)} terminals match '{want}':", file=sys.stderr)
+            show(found)
+            return 2
+    print(f"no terminal named '{want}'. Named ones:", file=sys.stderr)
+    show([r for r in everything if r["name"]])
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
