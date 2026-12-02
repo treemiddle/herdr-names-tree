@@ -31,7 +31,7 @@ hname review1      # t4d
 hname android auto # several match: listed, exit code 2
 ```
 
-`hname <name>` matches, ignoring case, a pane name first, then a space name that holds one agent, then part of a pane name. One match prints its address; several are listed with exit code 2; none lists the named ones with exit code 1.
+`hname <name>` matches, ignoring case, a pane name first, then a space or tab name that holds one agent, then part of a pane name. One match prints its address; several are listed with exit code 2; none lists the named ones with exit code 1.
 
 Then, in words, to any agent: "review1한테 이거 확인해 달라고 해", "ask sub2 what it found".
 

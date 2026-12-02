@@ -6,8 +6,8 @@
     hname <name>       the address to use with hc send / wait / read
 
 Names live in each machine's layout document (doc "herdr-app"), which `hc ls`
-doesn't show. <name> matches a pane name first, then a space name holding one
-agent, then part of a pane name, ignoring case. Several matches: they are listed
+doesn't show. <name> matches a pane name first, then a space or tab name holding
+one agent, then part of a pane name, ignoring case. Several matches: they are listed
 and the exit code is 2. None: exit code 1.
 """
 import json
@@ -59,6 +59,7 @@ def rows():
                     if tab.get("name"):
                         where += f" / {tab['name']}"
                     out.append({"name": b.get("title") or "", "address": address, "space": space.get("name") or "",
+                                "tab": tab.get("name") or "",
                                 "where": (f"{machine}: " if machine else "") + where,
                                 "program": live[address].get("agent") or ""})
     return out
@@ -84,6 +85,7 @@ def main():
     tries = (
         [r for r in everything if r["name"].lower() == want],
         [r for r in agents if r["space"].lower() == want],
+        [r for r in agents if r["tab"].lower() == want],
         [r for r in everything if r["name"] and want in r["name"].lower()],
     )
     for found in tries:
