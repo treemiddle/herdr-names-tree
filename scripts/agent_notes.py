@@ -20,8 +20,13 @@ FILES = (
     ("Antigravity", os.path.join(HOME, ".gemini", "GEMINI.md")),
 )
 START, END = "<!-- herdr-names -->", "<!-- /herdr-names -->"
-BLOCK = re.compile(r"\n*" + re.escape(START) + r".*?" + re.escape(END) + r"\n?", re.S)
+BLOCK = re.compile(r"\n*" + re.escape(START) + r".*?" + re.escape(END) + r"\n*", re.S)
 STAMP = time.strftime("%Y%m%d-%H%M%S")
+
+
+def seam(match):
+    whole = match.string
+    return "" if match.start() == 0 or match.end() == len(whole) else "\n\n"
 
 
 def apply(path, note, on):
@@ -30,7 +35,7 @@ def apply(path, note, on):
             text = f.read()
     except FileNotFoundError:
         text = None
-    base = BLOCK.sub("\n", text or "").rstrip("\n")
+    base = BLOCK.sub(seam, text or "").rstrip("\n")
     new = (base + "\n\n" if base else "") + f"{START}\n## Herdr terminals by name\n\n{note.strip()}\n{END}\n" if on else (base + "\n" if base else "")
     if text == new or (text is None and not on):
         return "unchanged"
