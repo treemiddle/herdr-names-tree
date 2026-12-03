@@ -10,15 +10,21 @@ A pane named `coupon` (an agent in a sample project), found by name, asked a que
 
 ![hname finds the agent named coupon, hc sends it a question and reads its answer](docs/media/hname.png)
 
+The last line (`exit 1 (no such name; ...)`) is an annotation added to the screenshot, not output.
+
 ## Install
 
-Requires `hc` (herdr-core) and `python3`.
+Requires:
+
+- macOS or Linux
+- Python 3.7+
+- a recent [herdr-core](https://herdr.dev) with `hc` on `PATH` or in `~/.local/bin`
 
 ```sh
 git clone --depth 1 https://github.com/treemiddle/herdr-names-tree && herdr-names-tree/install.sh
 ```
 
-It copies `hname` to `~/.local/bin` and adds the note (`NOTE.md`) between `<!-- herdr-names -->` markers to the agents you have:
+It copies `hname` to `~/.local/bin` (and warns if that folder isn't on `PATH`, or if `python3` or `hc` is missing) and adds the note (`NOTE.md`) between `<!-- herdr-names -->` and `<!-- /herdr-names -->` markers to each agent's global instructions:
 
 | Agent | File |
 | --- | --- |
@@ -26,7 +32,12 @@ It copies `hname` to `~/.local/bin` and adds the note (`NOTE.md`) between `<!-- 
 | Codex | `~/.codex/AGENTS.md` |
 | Antigravity | `~/.gemini/GEMINI.md` |
 
-A file that exists is backed up first (`*.bak-herdr-names-<time>`). Running it again updates both. Agents already running read the note when restarted.
+- An agent whose folder (`~/.claude`, `~/.codex`, `~/.gemini`) is missing is skipped.
+- If the folder exists but the file doesn't, the file is created with just the note.
+- A file that exists is backed up next to itself (`*.bak-herdr-names-<time>`) before it is changed; the rest of the file is left as it is.
+- Running it again replaces the block with the current note; a file whose note is already current is left alone, without a new backup.
+
+Agents already running read the note when restarted. The markers keep the repo's earlier name, `herdr-names`, so a block from an earlier install is recognized and replaced, not added twice.
 
 ## Use
 
@@ -37,9 +48,9 @@ hname review1      # t4d
 hname android auto # several match: listed, exit code 2
 ```
 
-`hname <name>` tries, ignoring case, a pane name first, then the agents in a space of that name, then the agents in a tab of that name, then part of a pane name. The first step that finds anything decides: one match prints its address; several are listed with exit code 2, without moving on to the next step; none at any step lists the named ones with exit code 1.
+`hname <name>` tries, ignoring case, a pane name first, then the agents in a space of that name, then the agents in a tab of that name, then part of a pane name. The first step that finds anything decides: one match prints its address; several are listed with exit code 2, without moving on to the next step; none at any step lists the named ones (or says no named panes were found) with exit code 1. Without `hc` it says so and exits 1.
 
-Then, in words, to any agent: "review1한테 이거 확인해 달라고 해", "ask sub2 what it found".
+Then, in words, to any agent: "ask review1 to check this", "ask sub2 what it found".
 
 ## Uninstall
 
@@ -47,7 +58,7 @@ Then, in words, to any agent: "review1한테 이거 확인해 달라고 해", "a
 herdr-names-tree/uninstall.sh
 ```
 
-Removes `~/.local/bin/hname` and the note block; a file that held only the note is removed.
+Removes `~/.local/bin/hname` and the note block, leaving the paragraphs around it as they were. Each changed file is backed up first (`*.bak-herdr-names-<time>`); a file that held only the note is removed, its backup kept.
 
 ## How it works
 
