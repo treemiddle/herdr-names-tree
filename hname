@@ -92,6 +92,9 @@ def main():
     if args and args[0] in ("-h", "--help"):
         print(__doc__.strip())
         return 0
+    if not os.path.isfile(HC):
+        print("hc (herdr-core) not found — install herdr-core", file=sys.stderr)
+        return 1
     everything = rows()
     if not args or args == ["--all"]:
         show(everything if args else [r for r in everything if r["name"]])
@@ -112,8 +115,12 @@ def main():
             print(f"{len(found)} terminals match '{want}':", file=sys.stderr)
             show(found)
             return 2
+    named = [r for r in everything if r["name"]]
+    if not named:
+        print(f"no terminal named '{want}': no named panes found", file=sys.stderr)
+        return 1
     print(f"no terminal named '{want}'. Named ones:", file=sys.stderr)
-    show([r for r in everything if r["name"]])
+    show(named)
     return 1
 
 
