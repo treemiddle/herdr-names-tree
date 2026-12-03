@@ -6,9 +6,9 @@
     hname <name>       the address to use with hc send / wait / read
 
 Names live in each machine's layout document (doc "herdr-app"), which `hc ls`
-doesn't show. <name> matches a pane name first, then a space or tab name holding
-one agent, then part of a pane name, ignoring case. Several matches: they are listed
-and the exit code is 2. None: exit code 1.
+doesn't show. <name> matches a pane name first, then the agents in a space or tab
+of that name, then part of a pane name, ignoring case. The first step that matches
+decides: several matches are listed and the exit code is 2. None: exit code 1.
 """
 import json
 import os
