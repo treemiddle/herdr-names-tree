@@ -4,6 +4,12 @@ Call your [Herdr](https://herdr.dev) agents by the names you gave them.
 
 Rename a pane in Herdr (✎) and the name sticks, but `hc ls` and `herdr-app ls` don't show it: it lives in each machine's layout document, keyed by pane. So an agent asked to "ask review1 to check this" sometimes finds review1 and sometimes guesses. `hname` reads those documents, on this computer and every connected machine, and gives the address to use with `hc send`, `hc wait` and `hc read`. A one-line note in each agent's global instructions tells it to use `hname`.
 
+## See it
+
+A pane named `coupon` (an agent in a sample project), found by name, asked a question and read back:
+
+![hname finds the agent named coupon, hc sends it a question and reads its answer](docs/media/hname.png)
+
 ## Install
 
 Requires `hc` (herdr-core) and `python3`.
